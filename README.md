@@ -27,17 +27,23 @@ Aplikasi ini memungkinkan pengguna menambahkan, melihat, mengubah, dan menghapus
 7. Mencatat aktivitas sinkronisasi.
 8. Menerapkan pemeriksaan waktu perubahan data untuk menangani konflik sinkronisasi.
 
-## 4. API Eksternal
+## 4. API Eksternal dan Endpoint Sinkronisasi
 
-BookSync menggunakan Open Library Search API.
+BookSync menggunakan Open Library Search API sebagai sumber data buku eksternal.
+
+### 4.1 API Open Library
 
 Endpoint sumber:
 
-https://openlibrary.org/search.json?q=laravel
+`https://openlibrary.org/search.json?q=laravel`
 
-Endpoint sinkronisasi lokal:
+API tersebut digunakan untuk mengambil informasi buku berdasarkan kata kunci pencarian.
 
-POST /api/books/sync
+### 4.2 Endpoint Lokal BookSync
+
+- URL: `http://127.0.0.1:8000/api/books/sync`
+- Method: `POST`
+- Content-Type: `application/json`
 
 Contoh request:
 
@@ -47,84 +53,26 @@ Contoh request:
 }
 ```
 
-## 5. Struktur Database
+Keterangan:
+- `query`: kata kunci pencarian buku.
+- Tipe data: string.
+- Maksimal panjang: 100 karakter.
+- Jika tidak dikirim, sistem menggunakan kata kunci `laravel`.
 
-### Tabel books
+### 4.3 Contoh Respons Berhasil
 
-- id
-- external_id
-- title
-- author_name
-- first_publish_year
-- synced_at
-- sync_log_id
-- created_at
-- updated_at
-
-### Tabel sync_logs
-
-Digunakan untuk mencatat aktivitas sinkronisasi, termasuk waktu proses, jumlah data yang diambil, jumlah data yang ditambahkan, jumlah data yang diperbarui, dan pesan kesalahan.
-
-## 6. Instalasi
-
-Clone repository:
-
-```bash
-git clone https://github.com/fs1872846-ai/book-sync.git
+```json
+{
+  "success": true,
+  "message": "Sinkronisasi buku berhasil dijalankan.",
+  "query": "laravel"
+}
 ```
 
-Masuk ke direktori:
+### 4.4 Contoh Respons Validasi Gagal
 
-```bash
-cd book-sync
-```
+Jika nilai `query` bukan teks atau melebihi 100 karakter, API mengembalikan HTTP 422 (Unprocessable Entity).
 
-Instal dependensi:
+### 4.5 Pengujian
 
-```bash
-composer install
-```
-
-Salin konfigurasi:
-
-```bash
-cp .env.example .env
-```
-
-Buat application key:
-
-```bash
-php artisan key:generate
-```
-
-Atur koneksi database MySQL pada file `.env`.
-
-Jalankan migrasi:
-
-```bash
-php artisan migrate
-```
-
-Jalankan aplikasi:
-
-```bash
-php artisan serve
-```
-
-## 7. Pengujian API
-
-Pengujian endpoint sinkronisasi dilakukan menggunakan Postman dengan metode POST dan format JSON.
-
-Koleksi pengujian tersedia pada file:
-
-`BookSync_Postman_Collection.json`
-
-## 8. Repository
-
-GitHub:
-
-https://github.com/fs1872846-ai/book-sync
-
-## 9. Pengembang
-
-Proyek ini dibuat sebagai bagian dari tugas integrasi API eksternal dan sinkronisasi data CRUD.
+Endpoint diuji menggunakan Postman dengan metode POST dan format JSON. Pengujian validasi juga tersedia melalui Laravel Feature Test pada file `tests/Feature/SyncApiTest.php`.
