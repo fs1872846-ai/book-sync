@@ -1,66 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BookSync — Laravel Open Library Integration
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 1. Deskripsi Proyek
 
-## About Laravel
+BookSync adalah aplikasi berbasis Laravel yang digunakan untuk mengelola data buku melalui fitur CRUD dan integrasi API eksternal Open Library.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Aplikasi ini memungkinkan pengguna menambahkan, melihat, mengubah, dan menghapus data buku serta melakukan sinkronisasi data dari Open Library ke database lokal.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 2. Teknologi yang Digunakan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3
+- Laravel 10
+- MySQL
+- Composer
+- Open Library Search API
+- Postman
+- Git dan GitHub
 
-## Learning Laravel
+## 3. Fitur Aplikasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Menampilkan daftar buku.
+2. Menambahkan data buku.
+3. Mengubah data buku.
+4. Menghapus data buku.
+5. Mengambil data buku dari Open Library API.
+6. Mencegah duplikasi berdasarkan external_id.
+7. Mencatat aktivitas sinkronisasi.
+8. Menerapkan pemeriksaan waktu perubahan data untuk menangani konflik sinkronisasi.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## 4. API Eksternal
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+BookSync menggunakan Open Library Search API.
 
-## Laravel Sponsors
+Endpoint sumber:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+https://openlibrary.org/search.json?q=laravel
 
-### Premium Partners
+Endpoint sinkronisasi lokal:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+POST /api/books/sync
 
-## Contributing
+Contoh request:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```json
+{
+  "query": "laravel"
+}
+```
 
-## Code of Conduct
+## 5. Struktur Database
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Tabel books
 
-## Security Vulnerabilities
+- id
+- external_id
+- title
+- author_name
+- first_publish_year
+- synced_at
+- sync_log_id
+- created_at
+- updated_at
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Tabel sync_logs
 
-## License
+Digunakan untuk mencatat aktivitas sinkronisasi, termasuk waktu proses, jumlah data yang diambil, jumlah data yang ditambahkan, jumlah data yang diperbarui, dan pesan kesalahan.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 6. Instalasi
+
+Clone repository:
+
+```bash
+git clone https://github.com/fs1872846-ai/book-sync.git
+```
+
+Masuk ke direktori:
+
+```bash
+cd book-sync
+```
+
+Instal dependensi:
+
+```bash
+composer install
+```
+
+Salin konfigurasi:
+
+```bash
+cp .env.example .env
+```
+
+Buat application key:
+
+```bash
+php artisan key:generate
+```
+
+Atur koneksi database MySQL pada file `.env`.
+
+Jalankan migrasi:
+
+```bash
+php artisan migrate
+```
+
+Jalankan aplikasi:
+
+```bash
+php artisan serve
+```
+
+## 7. Pengujian API
+
+Pengujian endpoint sinkronisasi dilakukan menggunakan Postman dengan metode POST dan format JSON.
+
+Koleksi pengujian tersedia pada file:
+
+`BookSync_Postman_Collection.json`
+
+## 8. Repository
+
+GitHub:
+
+https://github.com/fs1872846-ai/book-sync
+
+## 9. Pengembang
+
+Proyek ini dibuat sebagai bagian dari tugas integrasi API eksternal dan sinkronisasi data CRUD.
